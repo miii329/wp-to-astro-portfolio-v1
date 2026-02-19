@@ -1,0 +1,24 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('sitePages');
+  return pages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title}>
+  <p><a href="/">トップへ戻る</a></p>
+  <h1>{page.data.title}</h1>
+  {page.data.date && <p class="muted">{page.data.date.toISOString().slice(0, 10)}</p>}
+  <article class="content">
+    <Content />
+  </article>
+</BaseLayout>

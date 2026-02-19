@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const imageUrl = post.data.coverImage
+  ? `/images/posts/${post.slug}/${encodeURIComponent(post.data.coverImage)}`
+  : undefined;
+---
+
+<BaseLayout title={post.data.title}>
+  <p><a href="/works">一覧へ戻る</a></p>
+  <h1>{post.data.title}</h1>
+  {post.data.date && <p class="muted">{post.data.date.toISOString().slice(0, 10)}</p>}
+  {imageUrl && <img src={imageUrl} alt={post.data.title} class="thumb" />}
+  <article class="content">
+    <Content />
+  </article>
+</BaseLayout>

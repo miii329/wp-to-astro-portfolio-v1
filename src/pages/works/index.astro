@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) => {
+  const aTime = a.data.date ? a.data.date.getTime() : 0;
+  const bTime = b.data.date ? b.data.date.getTime() : 0;
+  return bTime - aTime;
+});
+
+function coverImageUrl(slug: string, filename?: string) {
+  if (!filename) {
+    return undefined;
+  }
+  return `/images/posts/${slug}/${encodeURIComponent(filename)}`;
+}
+---
+
+<BaseLayout title="Works">
+  <section class="hero">
+    <h1>Works</h1>
+    <p class="muted">制作実績の一覧です。各カードから詳細ページに移動できます。</p>
+    <p><a class="chip-link" href="/">トップへ戻る</a></p>
+  </section>
+
+  <ul class="cards">
+    {posts.map((post) => (
+      <li class="card">
+        <a href={`/works/${post.slug}`}>
+          {post.data.coverImage && (
+            <div class="card-media">
+              <img
+                src={coverImageUrl(post.slug, post.data.coverImage)}
+                alt={post.data.title}
+                loading="lazy"
+              />
+            </div>
+          )}
+          <div class="card-body">
+            <p class="card-title">{post.data.title}</p>
+            <p class="card-meta">{post.data.date?.toISOString().slice(0, 10) ?? 'date n/a'}</p>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
