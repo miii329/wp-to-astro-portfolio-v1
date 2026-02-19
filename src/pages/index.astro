@@ -1,17 +1,68 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
 
+const posts = (await getCollection('posts')).sort((a, b) => {
+	const aTime = a.data.date ? a.data.date.getTime() : 0;
+	const bTime = b.data.date ? b.data.date.getTime() : 0;
+	return bTime - aTime;
+});
+
+const pages = (await getCollection('sitePages')).sort((a, b) => a.slug.localeCompare(b.slug));
+
+function coverImageUrl(slug: string, filename?: string) {
+	if (!filename) {
+		return undefined;
+	}
+	return `/images/posts/${slug}/${encodeURIComponent(filename)}`;
+}
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="WP to Astro Portfolio">
+	<section class="hero">
+		<h1>Works Portfolio</h1>
+		<p class="muted">WordPressの移行データをAstroで再構成したポートフォリオ一覧です。</p>
+		<p><a class="chip-link" href="/works">/works 一覧へ</a></p>
+	</section>
+
+	<section class="section">
+		<h2>投稿</h2>
+		<ul class="cards">
+		{posts.map((post) => (
+			<li class="card">
+				<a href={`/works/${post.slug}`}>
+					{post.data.coverImage && (
+						<div class="card-media">
+							<img
+								src={coverImageUrl(post.slug, post.data.coverImage)}
+								alt={post.data.title}
+								loading="lazy"
+							/>
+						</div>
+					)}
+					<div class="card-body">
+						<p class="card-title">{post.data.title}</p>
+						<p class="card-meta">{post.data.date?.toISOString().slice(0, 10) ?? 'date n/a'}</p>
+					</div>
+				</a>
+			</li>
+		))}
+		</ul>
+	</section>
+
+	<section class="section">
+		<h2>固定ページ</h2>
+		<ul class="stack">
+		{pages.map((page) => (
+			<li class="card">
+				<a href={`/pages/${page.slug}`}>
+					<div class="card-body">
+						<p class="card-title">{page.data.title}</p>
+						<p class="card-meta">/{page.slug}</p>
+					</div>
+				</a>
+			</li>
+		))}
+		</ul>
+	</section>
+</BaseLayout>

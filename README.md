@@ -1,44 +1,37 @@
-# Astro Starter Kit: Minimal
-
-```sh
-pnpm create astro@latest -- --template minimal
-```
-
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
 # wp-to-astro-portfolio-v1
+
+WordPressの`wordpress-export-to-markdown`出力をAstroに取り込むための雛形です。
+
+## 前提
+
+- このプロジェクト: `/Users/mizuki/develop/site/wp-to-astro-portfolio-v1`
+- WordPress出力: `/Users/mizuki/develop/site/wp-migration/output`
+
+## コマンド
+
+- `pnpm dev`: 開発サーバー起動
+- `pnpm build`: 本番ビルド
+- `pnpm migrate:wp`: WordPress出力をAstro contentへ移行
+
+## 移行手順
+
+1. 必要ならWordPress側でエクスポート
+2. このプロジェクトで`pnpm migrate:wp`を実行
+3. `pnpm dev`で表示確認
+
+### 別パスを指定する場合
+
+`pnpm migrate:wp -- /absolute/path/to/output`
+
+## 生成先
+
+- 投稿Markdown: `src/content/posts/*.md`
+- 固定ページMarkdown: `src/content/sitePages/*.md`
+- 投稿画像: `public/images/posts/{slug}/*`
+
+## ルーティング
+
+- トップ: `/`
+- 投稿一覧: `/works`
+- 投稿詳細: `/works/{slug}`
+- 固定ページ詳細: `/pages/{slug}`
